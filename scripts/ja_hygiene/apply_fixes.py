@@ -26,22 +26,33 @@ MECH = os.path.join(HERE, "mech_check.py")
 
 def parse_table(path):
     pairs = []
-    with open(path, encoding="utf-8") as fh:
-        for raw in fh:
-            line = raw.strip()
-            if not line or line.startswith("#"):
-                continue
-            if "\t" in line:
-                key, repl = line.split("\t", 1)
-            elif "→" in line:
-                key, repl = line.split("→", 1)
-            else:
-                parts = line.split(None, 1)
-                if len(parts) != 2:
-                    print(f"bad table line: {raw!r}", file=sys.stderr)
-                    return None
-                key, repl = parts
-            pairs.append((key.strip(), repl.strip()))
+    try:
+        raw_lines = open(path, encoding="utf-8").read().splitlines()
+    except (OSError, UnicodeDecodeError) as exc:
+        print(f"table read error: {exc}", file=sys.stderr)
+        return None
+    for raw in raw_lines:
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        if "\t" in line:
+            key, repl = line.split("\t", 1)
+        elif "→" in line:
+            key, repl = line.split("→", 1)
+        else:
+            parts = line.split(None, 1)
+            if len(parts) != 2:
+                print(f"bad table line: {raw!r}", file=sys.stderr)
+                return None
+            key, repl = parts
+        k, v = key.strip(), repl.strip()
+        if not k:
+            # A line with an empty key (e.g. "→val") would run
+            # text.replace("", v) and splatter the value through the whole
+            # text; skip it loudly instead.
+            print(f"empty table key, skipped: {raw!r}", file=sys.stderr)
+            continue
+        pairs.append((k, v))
     return pairs
 
 
@@ -65,6 +76,9 @@ def main(argv=None):
         text = open(text_file, encoding="utf-8").read()
     except OSError as exc:
         print(f"io error: {exc}", file=sys.stderr)
+        return 2
+    except UnicodeDecodeError as exc:
+        print(f"decode error: {exc}", file=sys.stderr)
         return 2
     pairs = parse_table(table_file)
     if pairs is None:

@@ -46,6 +46,9 @@ def main():
     except OSError as exc:
         print(f"io error: {exc}", file=sys.stderr)
         return 2
+    except UnicodeDecodeError as exc:
+        print(f"decode error: {exc}", file=sys.stderr)
+        return 2
     lines = text.split("\n")
 
     spans = []
@@ -55,11 +58,19 @@ def main():
             continue
         line = lines[ln_i]
         pos = max(0, min(len(line), f["column"] - 1))
-        s = e = pos
-        while s > 0 and mc.is_cjk(line[s - 1]):
-            s -= 1
-        while e < len(line) and mc.is_cjk(line[e]):
-            e += 1
+        lead = line[pos] if pos < len(line) else ""
+        if lead and not mc.is_cjk(lead):
+            # Non-CJK finding (latin/punctuation/hangul): span the finding's
+            # own match — end_column is exclusive 1-based. Expanding an
+            # adjacent CJK run would produce a useless replacement key.
+            s = pos
+            e = max(s + 1, min(len(line), f["end_column"] - 1))
+        else:
+            s = e = pos
+            while s > 0 and mc.is_cjk(line[s - 1]):
+                s -= 1
+            while e < len(line) and mc.is_cjk(line[e]):
+                e += 1
         spans.append((f["line"], s, e))
 
     spans.sort()

@@ -67,7 +67,7 @@ _TABLE_PATH = os.path.join(HERE, "data", "simplified_only.txt")
 # test_mech_check.py asserts this at build time.
 SIMPLIFIED = set(
     "办为丽举乐习书买亏亚亲亿仅仑儿边练达违丛东丝尔归录层岁"
-    "岛岭凤凭凯击枪枫标树样档欢歼殡毡泪满滤滨洁渐渔溃滚灭灵"
+    "岛岭凤凯击枪枫标树样档欢歼殡毡泪满滤滨洁渐渔溃滚灭灵"
     "烧焕热畅疗疯皱盘盖睁眨确碍秆竞简类紧纠纸级纯纳纵纷线组细"
     "织终绍经统续缩罗罚罢职联聪肃肠肤肿胁脉脑脸浆泼泽浊润涝涡"
     "净涮迟违进远适迁选遗邓邮邻酝释钉钟铁铃铅铜银链"

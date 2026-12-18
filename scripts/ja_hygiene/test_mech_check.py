@@ -301,6 +301,37 @@ with tempfile.TemporaryDirectory() as td:
        r.stdout.index("applied: 白人") < r.stdout.index("applied: 人"),
        r.stdout)
 
+    # --- copilot-review fixes (2026-12-18) ---------------------------
+    # empty-key guard: a "→val" line must be skipped, not splattered.
+    ek_p = os.path.join(td, "emptykey.tsv")
+    open(ek_p, "w", encoding="utf-8").write("→splatter\n时间\t時間\n")
+    tbl_ek = parse_table(ek_p)
+    ok("empty table key skipped", tbl_ek == [("时间", "時間")], str(tbl_ek))
+    ek_t = os.path.join(td, "emptykey.txt")
+    open(ek_t, "w", encoding="utf-8").write("时间\n")
+    r = run("apply_fixes.py", ek_t, ek_p, "--out", ek_t, cwd=foreign)
+    ok("empty key no splatter",
+       r.returncode == 0 and open(ek_t, encoding="utf-8").read() == "時間\n",
+       r.stdout + r.stderr)
+
+    # decode error -> exit 2 with a message, not a traceback.
+    bad_p = os.path.join(td, "bad.txt")
+    open(bad_p, "wb").write(b"\xff\xfe not utf-8")
+    r = run("apply_fixes.py", bad_p, table_p, cwd=foreign)
+    ok("decode error exits 2",
+       r.returncode == 2 and "decode" in r.stderr.lower(),
+       r.stdout + r.stderr)
+
+    # scan_runs: a non-CJK finding must span its own match, not the
+    # adjacent CJK run (which would be a useless replacement key).
+    sr_p = os.path.join(td, "sr.txt")
+    open(sr_p, "w", encoding="utf-8").write("リアルタイムrealtime処理\n")
+    r = run("scan_runs.py", sr_p, cwd=foreign)
+    ok("scan_runs latin span = match", "\trealtime" in r.stdout, r.stdout)
+
+    # 凭 is JIS-legal and on the shared-exclusion list: must pass silently.
+    ok("shared JIS 凭 passes", mc.scan("凭") == [], str(mc.scan("凭")))
+
     lr_p = os.path.join(td, "latin.txt")
     open(lr_p, "w", encoding="utf-8").write(
         "リアルタイムrealtime処理\n```\nfenced Docker run\n```\n")

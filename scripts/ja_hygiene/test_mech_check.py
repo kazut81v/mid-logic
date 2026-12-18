@@ -9,7 +9,7 @@ Covers: clean Japanese (0 findings), hangul, simplified blacklist,
 non-JIS CJK via codec test, shared-form invisibility (declared limit),
 vendored table warning tier + priority order (shared > curated > codec >
 table), CN function words (strong / weak + compound guard, context
-exceptions, env pack 数据・机构・过程), quote downgrade, cn punctuation,
+exceptions, env pack 数据・机构・过程・本次・套件), quote downgrade, cn punctuation,
 foreign scripts (greek exempt), latin-in-katakana adjacency + hangul-line
 rule, acronym exemption, all-caps warning, URL/link blanking, whitelist
 filtering (all categories), verdict unit tests, fence skipping incl.
@@ -117,6 +117,7 @@ ok("env-pack word strong + chars suppressed",
 check("env-pack 机构 fires", "机构", expect_cats=["cn-word"])
 check("env-pack 过程 fires", "过程", expect_cats=["cn-word"])
 check("env-pack 本次 fires", "本次の件数", expect_cats=["cn-word"])
+check("env-pack 套件 fires", "テスト套件と検査一式", expect_cats=["cn-word"])
 f = mc.scan("这个过程")
 ok("word span suppresses char double-count",
    len(f) == 1 and f[0]["category"] == "cn-word", str(f))

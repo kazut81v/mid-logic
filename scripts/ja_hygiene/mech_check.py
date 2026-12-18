@@ -92,7 +92,7 @@ CN_WORDS_WEAK = ["可以", "所以", "正在", "就是", "还是", "一些", "�
                  "那些", "呢"]
 # Environment pack: units whose every glyph is JIS-legal yet whose usage is
 # pure CN (Japanese writes データ/機関/過程). From this profile's leak history.
-CN_WORDS_EXTRA_STRONG = ["数据", "机构", "过程", "本次"]
+CN_WORDS_EXTRA_STRONG = ["数据", "机构", "过程", "本次", "套件"]
 CN_WORDS_EXTRA_WEAK = []
 
 CONTEXT_EXCEPTIONS = ("刹那", "是非", "目的", "具体的", "呢喃")

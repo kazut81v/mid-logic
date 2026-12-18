@@ -28,7 +28,7 @@ python3 mech_check.py notes.md                   # human-readable, verdict last
 python3 mech_check.py notes.md --json            # machine-readable findings
 python3 scan_runs.py notes.md                    # span list for a fix table
 python3 apply_fixes.py in.md table.txt --out out.md   # apply fixes + post-check
-python3 test_mech_check.py                      # expect: 120 PASS, 0 FAIL
+python3 test_mech_check.py                      # expect: 121 PASS, 0 FAIL
 ```
 
 Table format (`apply_fixes.py`): one mapping per line — `key<TAB>replacement`,
